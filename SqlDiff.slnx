@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SqlDiff.Core/SqlDiff.Core.csproj" />
+    <Project Path="src/SqlDiff.Desktop/SqlDiff.Desktop.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SqlDiff.Core.Tests/SqlDiff.Core.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,65 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Windows 11 Fluent Light Surfaces -->
+    <SolidColorBrush x:Key="AppCanvasBg" Color="#F3F3F3" />
+    <SolidColorBrush x:Key="CardSurfaceBg" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="EditorSurfaceBg" Color="#FCFCFC" />
+    <SolidColorBrush x:Key="SubtleSurfaceBg" Color="#F9F9F9" />
+    <SolidColorBrush x:Key="ControlFillBg" Color="#FBFBFB" />
+    <SolidColorBrush x:Key="ControlHoverBg" Color="#F0F0F0" />
+    <SolidColorBrush x:Key="ControlPressedBg" Color="#E5E5E5" />
+    <SolidColorBrush x:Key="BgAlternatingRow" Color="#F8F9FA" />
+    <SolidColorBrush x:Key="CardBorderBrush" Color="#E5E5E5" />
+    <SolidColorBrush x:Key="ControlBorderBrush" Color="#D6D6D6" />
+    <SolidColorBrush x:Key="DividerBrush" Color="#E5E5E5" />
+
+    <!-- Typography -->
+    <SolidColorBrush x:Key="TextPrimary" Color="#1A1A1A" />
+    <SolidColorBrush x:Key="TextSecondary" Color="#5D5D5D" />
+    <SolidColorBrush x:Key="TextMuted" Color="#8A8A8A" />
+    <SolidColorBrush x:Key="EditorText" Color="#1F2328" />
+    <SolidColorBrush x:Key="LineNumberFg" Color="#9A9A9A" />
+    <SolidColorBrush x:Key="CurrentLineBg" Color="#F0F6FC" />
+    <SolidColorBrush x:Key="SelectionBrushTheme" Color="#CCE4F7" />
+    <SolidColorBrush x:Key="SelectionTextTheme" Color="#1A1A1A" />
+
+    <!-- Windows 11 Fluent Accents -->
+    <SolidColorBrush x:Key="AccentFill" Color="#0067C0" />
+    <SolidColorBrush x:Key="AccentHoverFill" Color="#005A9E" />
+    <SolidColorBrush x:Key="AccentPressedFill" Color="#004C87" />
+    <SolidColorBrush x:Key="AccentText" Color="#0067C0" />
+    <SolidColorBrush x:Key="AccentOnFillText" Color="#FFFFFF" />
+
+    <!-- ToggleSwitch -->
+    <SolidColorBrush x:Key="ToggleOffTrackBg" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="ToggleOffBorder" Color="#767676" />
+    <SolidColorBrush x:Key="ToggleOffThumb" Color="#5D5D5D" />
+    <SolidColorBrush x:Key="ToggleOnTrackBg" Color="#0067C0" />
+    <SolidColorBrush x:Key="ToggleOnThumb" Color="#FFFFFF" />
+
+    <!-- ScrollBar -->
+    <SolidColorBrush x:Key="ScrollThumbBg" Color="#C2C2C2" />
+    <SolidColorBrush x:Key="ScrollThumbHoverBg" Color="#969696" />
+
+    <!-- Caption Close Button -->
+    <SolidColorBrush x:Key="CloseHoverBg" Color="#C42B1C" />
+
+    <!-- Status & Semantic Badges (Fluent Soft) -->
+    <SolidColorBrush x:Key="BadgeOldBg" Color="#FDE7E9" />
+    <SolidColorBrush x:Key="BadgeOldFg" Color="#C42B1C" />
+    <SolidColorBrush x:Key="BadgeNewBg" Color="#DFF6DD" />
+    <SolidColorBrush x:Key="BadgeNewFg" Color="#0F7B0F" />
+    <SolidColorBrush x:Key="BadgeAddedBg" Color="#DFF6DD" />
+    <SolidColorBrush x:Key="BadgeAddedFg" Color="#0F7B0F" />
+    <SolidColorBrush x:Key="BadgeModifiedBg" Color="#FFF4CE" />
+    <SolidColorBrush x:Key="BadgeModifiedFg" Color="#9D5D00" />
+    <SolidColorBrush x:Key="BadgeRemovedBg" Color="#FDE7E9" />
+    <SolidColorBrush x:Key="BadgeRemovedFg" Color="#C42B1C" />
+    <SolidColorBrush x:Key="BadgeWarningBg" Color="#FFF4CE" />
+    <SolidColorBrush x:Key="BadgeWarningFg" Color="#9D5D00" />
+    <SolidColorBrush x:Key="BadgeErrorBg" Color="#FDE7E9" />
+    <SolidColorBrush x:Key="BadgeErrorFg" Color="#C42B1C" />
+    <SolidColorBrush x:Key="StatusDotReady" Color="#0F7B0F" />
+    <SolidColorBrush x:Key="StatusDotWorking" Color="#0067C0" />
+    <SolidColorBrush x:Key="StatusDotError" Color="#C42B1C" />
+</ResourceDictionary>

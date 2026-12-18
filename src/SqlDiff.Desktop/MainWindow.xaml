@@ -1,0 +1,684 @@
+<Window x:Class="SqlDiff.Desktop.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:avalonEdit="http://icsharpcode.net/sharpdevelop/avalonedit"
+        Title="{DynamicResource AppWindowTitle}"
+        Icon="Assets/FM_SQL.ico"
+        Height="860" Width="1380"
+        MinHeight="640" MinWidth="980"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        AllowsTransparency="False"
+        Background="{DynamicResource AppCanvasBg}"
+        Foreground="{DynamicResource TextPrimary}"
+        FontFamily="{StaticResource FluentFont}"
+        TextOptions.TextFormattingMode="Display"
+        KeyDown="Window_KeyDown"
+        StateChanged="Window_StateChanged">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="38"
+                      CornerRadius="8"
+                      GlassFrameThickness="1"
+                      ResizeBorderThickness="6"
+                      UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+
+    <Grid x:Name="RootLayout">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="38" />
+            <RowDefinition Height="46" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="28" />
+        </Grid.RowDefinitions>
+
+        <!-- 1. Integrated Windows 11 Fluent Title Bar -->
+        <Grid Grid.Row="0" Background="{DynamicResource AppCanvasBg}">
+            <DockPanel LastChildFill="False">
+                <!-- Brand Icon + Title -->
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0">
+                    <Image Source="Assets/FM_SQL.ico" Width="20" Height="20"
+                           RenderOptions.BitmapScalingMode="HighQuality"
+                           VerticalAlignment="Center" Margin="0,0,9,0" />
+                    <TextBlock Text="{DynamicResource AppBrandName}" FontSize="13" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" />
+                    <Border Background="{DynamicResource ControlFillBg}" BorderBrush="{DynamicResource CardBorderBrush}"
+                            BorderThickness="1" CornerRadius="4" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="{DynamicResource AppEditionTag}" FontSize="10.5"
+                                   Foreground="{DynamicResource TextSecondary}" />
+                    </Border>
+                </StackPanel>
+
+                <!-- Custom Fluent Caption Buttons -->
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Style="{StaticResource CaptionButton}" Click="BtnMinimize_Click">
+                        <Path Data="{StaticResource IconMinimize}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                              StrokeThickness="1" Width="10" Height="10" Stretch="Uniform" />
+                    </Button>
+                    <Button Style="{StaticResource CaptionButton}" Click="BtnMaximize_Click">
+                        <Path x:Name="IconMaxRestore" Data="{StaticResource IconMaximize}"
+                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                              StrokeThickness="1" Width="10" Height="10" Stretch="Uniform" />
+                    </Button>
+                    <Button Style="{StaticResource CloseCaptionButton}" Click="BtnClose_Click">
+                        <Path Data="{StaticResource IconClose}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                              StrokeThickness="1" Width="10" Height="10" Stretch="Uniform" />
+                    </Button>
+                </StackPanel>
+            </DockPanel>
+        </Grid>
+
+        <!-- 2. Fluent Command Bar -->
+        <Grid Grid.Row="1" Margin="10,0,10,4">
+            <DockPanel LastChildFill="False" VerticalAlignment="Center">
+                <!-- Primary Actions -->
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="BtnCompare" Style="{StaticResource FluentAccentButton}"
+                            ToolTip="{DynamicResource BtnCompareTooltip}"
+                            Click="BtnCompare_Click" Margin="0,0,6,0">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Path Data="{StaticResource IconPlay}" Fill="{DynamicResource AccentOnFillText}"
+                                  Width="11" Height="11" Stretch="Uniform" Margin="0,0,7,0" VerticalAlignment="Center" />
+                            <TextBlock Text="{DynamicResource BtnCompare}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button Style="{StaticResource FluentSubtleButton}"
+                            ToolTip="{DynamicResource BtnSwapTooltip}"
+                            Click="BtnSwap_Click" Margin="0,0,2,0">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Path Data="{StaticResource IconSwap}" Stroke="{DynamicResource TextSecondary}" StrokeThickness="1.5"
+                                  Width="13" Height="13" Stretch="Uniform" Margin="0,0,6,0" VerticalAlignment="Center" />
+                            <TextBlock Text="{DynamicResource BtnSwap}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button Style="{StaticResource FluentSubtleButton}"
+                            ToolTip="{DynamicResource BtnClearTooltip}"
+                            Click="BtnClear_Click">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Path Data="{StaticResource IconTrash}" Stroke="{DynamicResource TextSecondary}" StrokeThickness="1.4"
+                                  Width="13" Height="13" Stretch="Uniform" Margin="0,0,6,0" VerticalAlignment="Center" />
+                            <TextBlock Text="{DynamicResource BtnClear}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+
+                <!-- Utility Actions (Options Drawer, Theme, Language) -->
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <ToggleButton x:Name="BtnOptionsToggle" Style="{StaticResource FluentSubtleToggleButton}"
+                                  ToolTip="{DynamicResource BtnOptionsTooltip}"
+                                  Checked="BtnOptionsToggle_Changed" Unchecked="BtnOptionsToggle_Changed">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Path Data="{StaticResource IconSliders}" Stroke="{DynamicResource TextSecondary}" StrokeThickness="1.4"
+                                  Width="14" Height="14" Stretch="Uniform" Margin="0,0,6,0" VerticalAlignment="Center" />
+                            <TextBlock Text="{DynamicResource BtnOptions}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </ToggleButton>
+
+                    <Border Width="1" Height="18" Background="{DynamicResource DividerBrush}" Margin="6,0" />
+
+                    <Button x:Name="BtnThemeToggle" Style="{StaticResource FluentSubtleButton}"
+                            ToolTip="{DynamicResource BtnThemeTooltip}"
+                            Click="BtnThemeToggle_Click" Margin="0,0,2,0">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Path x:Name="IconThemeGlyph" Data="{StaticResource IconSun}"
+                                  Stroke="{DynamicResource TextSecondary}" StrokeThickness="1.4"
+                                  Width="14" Height="14" Stretch="Uniform" Margin="0,0,6,0" VerticalAlignment="Center" />
+                            <TextBlock x:Name="LblThemeToggle" Text="{DynamicResource BtnThemeLightLabel}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button x:Name="BtnLanguageToggle" Style="{StaticResource FluentSubtleButton}"
+                            ToolTip="{DynamicResource BtnSwitchLanguageTooltip}"
+                            Click="BtnLanguageToggle_Click" Margin="0,0,2,0">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Path Data="{StaticResource IconGlobe}" Stroke="{DynamicResource TextSecondary}" StrokeThickness="1.4"
+                                  Width="14" Height="14" Stretch="Uniform" Margin="0,0,6,0" VerticalAlignment="Center" />
+                            <TextBlock Text="{DynamicResource BtnSwitchLanguage}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button x:Name="BtnMoreMenu" Style="{StaticResource FluentSubtleButton}" Padding="8,5"
+                            ToolTip="{DynamicResource BtnMoreTooltip}"
+                            Click="BtnMoreMenu_Click">
+                        <Path Data="{StaticResource IconMore}" Fill="{DynamicResource TextSecondary}"
+                              Width="14" Height="14" Stretch="Uniform" VerticalAlignment="Center" />
+                        <Button.ContextMenu>
+                            <ContextMenu x:Name="MoreContextMenu" Style="{StaticResource FluentContextMenu}">
+                                <MenuItem Header="{DynamicResource BtnLoadSample}" Style="{StaticResource FluentMenuItem}"
+                                          Click="BtnLoadSample_Click" />
+                                <Separator Style="{StaticResource FluentMenuSeparator}" />
+                                <MenuItem Header="{DynamicResource MenuShortcutCompare}" Style="{StaticResource FluentMenuItem}"
+                                          IsEnabled="False" />
+                                <MenuItem Header="{DynamicResource MenuShortcutFind}" Style="{StaticResource FluentMenuItem}"
+                                          IsEnabled="False" />
+                            </ContextMenu>
+                        </Button.ContextMenu>
+                    </Button>
+                </StackPanel>
+            </DockPanel>
+        </Grid>
+
+        <!-- 3. Main Fluent Card Workspace + Collapsible Options Drawer -->
+        <Grid Grid.Row="2" Margin="10,2,10,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition x:Name="OptionsSpacerCol" Width="0" />
+                <ColumnDefinition x:Name="OptionsPanelCol" Width="0" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Main Editors & Output Split -->
+            <Grid Grid.Column="0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="1.05*" MinHeight="190" />
+                    <RowDefinition Height="8" />
+                    <RowDefinition Height="1.15*" MinHeight="210" />
+                </Grid.RowDefinitions>
+
+                <!-- Top Row: Old Script Card | New Script Card -->
+                <Grid Grid.Row="0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" MinWidth="260" />
+                        <ColumnDefinition Width="8" />
+                        <ColumnDefinition Width="*" MinWidth="260" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Old SQL Card -->
+                    <Border Grid.Column="0" Background="{DynamicResource CardSurfaceBg}"
+                            BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
+                            CornerRadius="8" ClipToBounds="True"
+                            AllowDrop="True" PreviewDragOver="SqlDrop_PreviewDragOver" Drop="OldCard_Drop">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="38" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <!-- Card Header -->
+                            <Border Grid.Row="0" Background="{DynamicResource SubtleSurfaceBg}"
+                                    BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1"
+                                    Padding="10,0">
+                                <DockPanel VerticalAlignment="Center">
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock x:Name="LblOldLines" Text="0 lines" FontSize="11"
+                                                   Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                        <Button Style="{StaticResource FluentSubtleButton}" Height="26" Padding="8,2"
+                                                Click="BtnOpenOld_Click" Margin="0,0,2,0">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Path Data="{StaticResource IconFolder}" Stroke="{DynamicResource TextSecondary}" StrokeThickness="1.4"
+                                                      Width="12" Height="12" Stretch="Uniform" Margin="0,0,5,0" VerticalAlignment="Center" />
+                                                <TextBlock Text="{DynamicResource BtnBrowseFile}" FontSize="11.5" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Style="{StaticResource FluentSubtleButton}" Height="26" Padding="6,2"
+                                                ToolTip="{DynamicResource BtnClear}" Click="BtnClearOld_Click">
+                                            <Path Data="{StaticResource IconTrash}" Stroke="{DynamicResource TextSecondary}" StrokeThickness="1.4"
+                                                  Width="12" Height="12" Stretch="Uniform" />
+                                        </Button>
+                                    </StackPanel>
+
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Border Background="{DynamicResource BadgeOldBg}" CornerRadius="4" Padding="6,2" Margin="0,0,8,0">
+                                            <TextBlock Text="{DynamicResource TagOld}" FontSize="10" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource BadgeOldFg}" />
+                                        </Border>
+                                        <TextBlock x:Name="LblOldTitle" Text="{DynamicResource OldDefaultTitle}"
+                                                   FontSize="12.5" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextPrimary}"
+                                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+
+                            <!-- AvalonEdit SQL Editor -->
+                            <Grid Grid.Row="1" Background="{DynamicResource EditorSurfaceBg}">
+                                <avalonEdit:TextEditor x:Name="EditorOld"
+                                                       FlowDirection="LeftToRight"
+                                                       Background="{DynamicResource EditorSurfaceBg}"
+                                                       Foreground="{DynamicResource EditorText}"
+                                                       LineNumbersForeground="{DynamicResource LineNumberFg}"
+                                                       FontFamily="{StaticResource FluentMonoFont}"
+                                                       FontSize="12.5"
+                                                       ShowLineNumbers="False"
+                                                       Padding="6,6,0,6"
+                                                       BorderThickness="0"
+                                                       TextChanged="EditorOld_TextChanged"
+                                                       LostKeyboardFocus="EditorOld_LostKeyboardFocus" />
+
+                                <!-- Clean Empty State Overlay -->
+                                <Border x:Name="EmptyOldOverlay" Background="Transparent" IsHitTestVisible="True"
+                                        MouseLeftButtonDown="EmptyOldOverlay_Click">
+                                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.88">
+                                        <Path Data="{StaticResource IconDocument}" Stroke="{DynamicResource TextMuted}"
+                                              StrokeThickness="1.3" Width="30" Height="30" Stretch="Uniform"
+                                              HorizontalAlignment="Center" Margin="0,0,0,10" />
+                                        <TextBlock Text="{DynamicResource EmptyOldTitle}" FontSize="13.5" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextPrimary}" HorizontalAlignment="Center" />
+                                        <TextBlock Text="{DynamicResource EmptyDropHint}" FontSize="11.5"
+                                                   Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Center"
+                                                   Margin="0,3,0,12" />
+                                        <Button Content="{DynamicResource EmptyBrowseBtn}" Style="{StaticResource FluentStandardButton}"
+                                                HorizontalAlignment="Center" Click="BtnOpenOld_Click" />
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                        </Grid>
+                    </Border>
+
+                    <GridSplitter Grid.Column="1" Width="8" HorizontalAlignment="Stretch"
+                                  Background="Transparent" Cursor="SizeWE" />
+
+                    <!-- New SQL Card -->
+                    <Border Grid.Column="2" Background="{DynamicResource CardSurfaceBg}"
+                            BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
+                            CornerRadius="8" ClipToBounds="True"
+                            AllowDrop="True" PreviewDragOver="SqlDrop_PreviewDragOver" Drop="NewCard_Drop">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="38" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <Border Grid.Row="0" Background="{DynamicResource SubtleSurfaceBg}"
+                                    BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1"
+                                    Padding="10,0">
+                                <DockPanel VerticalAlignment="Center">
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock x:Name="LblNewLines" Text="0 lines" FontSize="11"
+                                                   Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                        <Button Style="{StaticResource FluentSubtleButton}" Height="26" Padding="8,2"
+                                                Click="BtnOpenNew_Click" Margin="0,0,2,0">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Path Data="{StaticResource IconFolder}" Stroke="{DynamicResource TextSecondary}" StrokeThickness="1.4"
+                                                      Width="12" Height="12" Stretch="Uniform" Margin="0,0,5,0" VerticalAlignment="Center" />
+                                                <TextBlock Text="{DynamicResource BtnBrowseFile}" FontSize="11.5" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Style="{StaticResource FluentSubtleButton}" Height="26" Padding="6,2"
+                                                ToolTip="{DynamicResource BtnClear}" Click="BtnClearNew_Click">
+                                            <Path Data="{StaticResource IconTrash}" Stroke="{DynamicResource TextSecondary}" StrokeThickness="1.4"
+                                                  Width="12" Height="12" Stretch="Uniform" />
+                                        </Button>
+                                    </StackPanel>
+
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Border Background="{DynamicResource BadgeNewBg}" CornerRadius="4" Padding="6,2" Margin="0,0,8,0">
+                                            <TextBlock Text="{DynamicResource TagNew}" FontSize="10" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource BadgeNewFg}" />
+                                        </Border>
+                                        <TextBlock x:Name="LblNewTitle" Text="{DynamicResource NewDefaultTitle}"
+                                                   FontSize="12.5" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextPrimary}"
+                                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+
+                            <Grid Grid.Row="1" Background="{DynamicResource EditorSurfaceBg}">
+                                <avalonEdit:TextEditor x:Name="EditorNew"
+                                                       FlowDirection="LeftToRight"
+                                                       Background="{DynamicResource EditorSurfaceBg}"
+                                                       Foreground="{DynamicResource EditorText}"
+                                                       LineNumbersForeground="{DynamicResource LineNumberFg}"
+                                                       FontFamily="{StaticResource FluentMonoFont}"
+                                                       FontSize="12.5"
+                                                       ShowLineNumbers="False"
+                                                       Padding="6,6,0,6"
+                                                       BorderThickness="0"
+                                                       TextChanged="EditorNew_TextChanged"
+                                                       LostKeyboardFocus="EditorNew_LostKeyboardFocus" />
+
+                                <Border x:Name="EmptyNewOverlay" Background="Transparent" IsHitTestVisible="True"
+                                        MouseLeftButtonDown="EmptyNewOverlay_Click">
+                                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.88">
+                                        <Path Data="{StaticResource IconDocument}" Stroke="{DynamicResource TextMuted}"
+                                              StrokeThickness="1.3" Width="30" Height="30" Stretch="Uniform"
+                                              HorizontalAlignment="Center" Margin="0,0,0,10" />
+                                        <TextBlock Text="{DynamicResource EmptyNewTitle}" FontSize="13.5" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextPrimary}" HorizontalAlignment="Center" />
+                                        <TextBlock Text="{DynamicResource EmptyDropHint}" FontSize="11.5"
+                                                   Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Center"
+                                                   Margin="0,3,0,12" />
+                                        <Button Content="{DynamicResource EmptyBrowseBtn}" Style="{StaticResource FluentStandardButton}"
+                                                HorizontalAlignment="Center" Click="BtnOpenNew_Click" />
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <GridSplitter Grid.Row="1" Height="8" HorizontalAlignment="Stretch"
+                              Background="Transparent" Cursor="SizeNS" />
+
+                <!-- Bottom Row: Unified Fluent Output Card -->
+                <Border Grid.Row="2" Background="{DynamicResource CardSurfaceBg}"
+                        BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
+                        CornerRadius="8" ClipToBounds="True">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="42" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Unified Output Header: Tabs + Summary Pills + Copy/Save -->
+                        <Border Grid.Row="0" Background="{DynamicResource SubtleSurfaceBg}"
+                                BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1"
+                                Padding="10,0">
+                            <DockPanel VerticalAlignment="Center">
+                                <!-- Copy & Save Actions -->
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <!-- Summary Pills (hidden until comparison runs) -->
+                                    <StackPanel x:Name="SummaryPillsPanel" Orientation="Horizontal" VerticalAlignment="Center"
+                                                Margin="0,0,10,0" Visibility="Collapsed">
+                                        <Border Background="{DynamicResource BadgeAddedBg}" CornerRadius="4" Padding="7,2" Margin="0,0,5,0">
+                                            <TextBlock x:Name="BadgeAdded" FontSize="11" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource BadgeAddedFg}" />
+                                        </Border>
+                                        <Border Background="{DynamicResource BadgeModifiedBg}" CornerRadius="4" Padding="7,2" Margin="0,0,5,0">
+                                            <TextBlock x:Name="BadgeModified" FontSize="11" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource BadgeModifiedFg}" />
+                                        </Border>
+                                        <Border Background="{DynamicResource BadgeRemovedBg}" CornerRadius="4" Padding="7,2" Margin="0,0,5,0">
+                                            <TextBlock x:Name="BadgeRemoved" FontSize="11" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource BadgeRemovedFg}" />
+                                        </Border>
+                                        <Border x:Name="BadgeWarningsBorder" Background="{DynamicResource BadgeWarningBg}"
+                                                CornerRadius="4" Padding="7,2" Margin="0,0,5,0" Visibility="Collapsed">
+                                            <TextBlock x:Name="BadgeWarnings" FontSize="11" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource BadgeWarningFg}" />
+                                        </Border>
+                                        <Border x:Name="BadgeErrorsBorder" Background="{DynamicResource BadgeErrorBg}"
+                                                CornerRadius="4" Padding="7,2" Visibility="Collapsed">
+                                            <TextBlock x:Name="BadgeErrors" FontSize="11" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource BadgeErrorFg}" />
+                                        </Border>
+                                    </StackPanel>
+
+                                    <Button x:Name="BtnCopySql" Style="{StaticResource FluentSubtleButton}" Height="28" Padding="9,2"
+                                            Click="BtnCopySql_Click" IsEnabled="False" Margin="0,0,4,0">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Path Data="{StaticResource IconCopy}" Stroke="{DynamicResource TextSecondary}" StrokeThickness="1.4"
+                                                  Width="12" Height="12" Stretch="Uniform" Margin="0,0,5,0" VerticalAlignment="Center" />
+                                            <TextBlock Text="{DynamicResource BtnCopySql}" FontSize="12" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="BtnSaveSql" Style="{StaticResource FluentStandardButton}" Height="28" Padding="10,2"
+                                            Click="BtnSaveSql_Click" IsEnabled="False">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Path Data="{StaticResource IconSave}" Stroke="{DynamicResource TextPrimary}" StrokeThickness="1.4"
+                                                  Width="12" Height="12" Stretch="Uniform" Margin="0,0,5,0" VerticalAlignment="Center" />
+                                            <TextBlock Text="{DynamicResource BtnSaveSql}" FontSize="12" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+
+                                <!-- Clean Fluent Output View Tabs -->
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <RadioButton x:Name="TabBtnMigration" GroupName="OutputView" IsChecked="True"
+                                                 Content="{DynamicResource TabMigrationSql}"
+                                                 Style="{StaticResource FluentFilterPill}"
+                                                 Checked="OutputTab_Changed" />
+                                    <RadioButton x:Name="TabBtnChanges" GroupName="OutputView"
+                                                 Content="Changes (0)"
+                                                 Style="{StaticResource FluentFilterPill}"
+                                                 Checked="OutputTab_Changed" />
+                                    <RadioButton x:Name="TabBtnIssues" GroupName="OutputView"
+                                                 Content="Issues (0)"
+                                                 Style="{StaticResource FluentFilterPill}"
+                                                 Checked="OutputTab_Changed" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+
+                        <!-- Output View 1: Migration SQL (AvalonEdit) -->
+                        <Grid x:Name="ViewMigrationSql" Grid.Row="1" Background="{DynamicResource EditorSurfaceBg}">
+                            <avalonEdit:TextEditor x:Name="EditorMigration"
+                                                   FlowDirection="LeftToRight"
+                                                   IsReadOnly="True"
+                                                   Background="{DynamicResource EditorSurfaceBg}"
+                                                   Foreground="{DynamicResource EditorText}"
+                                                   LineNumbersForeground="{DynamicResource LineNumberFg}"
+                                                   FontFamily="{StaticResource FluentMonoFont}"
+                                                   FontSize="12.5"
+                                                   ShowLineNumbers="False"
+                                                   Padding="6,6,0,6"
+                                                   BorderThickness="0" />
+
+                            <StackPanel x:Name="EmptyOutputOverlay" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                        IsHitTestVisible="False" Opacity="0.72">
+                                <TextBlock Text="{DynamicResource EmptyOutputTitle}" FontSize="13.5" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextPrimary}" HorizontalAlignment="Center" />
+                                <TextBlock Text="{DynamicResource EmptyOutputHint}" FontSize="11.5"
+                                           Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Center" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Output View 2: Changes Breakdown + Inspector -->
+                        <Grid x:Name="ViewChanges" Grid.Row="1" Visibility="Collapsed">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="38" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <!-- Category Filter Pills -->
+                            <Border Grid.Row="0" Background="{DynamicResource CardSurfaceBg}"
+                                    BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1"
+                                    Padding="10,0">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <RadioButton x:Name="FilterAll" GroupName="ChangeFilter" IsChecked="True"
+                                                 Content="{DynamicResource FilterAll}" Style="{StaticResource FluentFilterPill}"
+                                                 Checked="ChangeFilter_Changed" />
+                                    <RadioButton x:Name="FilterSchema" GroupName="ChangeFilter"
+                                                 Content="{DynamicResource FilterSchema}" Style="{StaticResource FluentFilterPill}"
+                                                 Checked="ChangeFilter_Changed" />
+                                    <RadioButton x:Name="FilterProgrammable" GroupName="ChangeFilter"
+                                                 Content="{DynamicResource FilterProgrammable}" Style="{StaticResource FluentFilterPill}"
+                                                 Checked="ChangeFilter_Changed" />
+                                    <RadioButton x:Name="FilterData" GroupName="ChangeFilter"
+                                                 Content="{DynamicResource FilterData}" Style="{StaticResource FluentFilterPill}"
+                                                 Checked="ChangeFilter_Changed" />
+                                    <RadioButton x:Name="FilterDestructive" GroupName="ChangeFilter"
+                                                 Content="{DynamicResource FilterDestructive}" Style="{StaticResource FluentFilterPill}"
+                                                 Checked="ChangeFilter_Changed" />
+                                </StackPanel>
+                            </Border>
+
+                            <Grid Grid.Row="1">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="2.1*" />
+                                    <ColumnDefinition Width="1" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <DataGrid x:Name="GridChanges" Grid.Column="0"
+                                          SelectionChanged="GridChanges_SelectionChanged">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn x:Name="ColType" Header="Action" Binding="{Binding ChangeType}" Width="90" />
+                                        <DataGridTextColumn x:Name="ColCategory" Header="Category" Binding="{Binding Category}" Width="125" />
+                                        <DataGridTextColumn x:Name="ColSeverity" Header="Impact" Binding="{Binding Severity}" Width="95" />
+                                        <DataGridTextColumn x:Name="ColObject" Header="Object" Binding="{Binding ObjectName}" Width="230" />
+                                        <DataGridTextColumn x:Name="ColDescription" Header="Details" Binding="{Binding Description}" Width="*" />
+                                    </DataGrid.Columns>
+                                </DataGrid>
+
+                                <Border Grid.Column="1" Background="{DynamicResource DividerBrush}" />
+
+                                <!-- Definition Inspector (Syntax Highlighted!) -->
+                                <Grid Grid.Column="2" Background="{DynamicResource EditorSurfaceBg}">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="28" />
+                                        <RowDefinition Height="*" />
+                                        <RowDefinition Height="28" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
+                                    <Border Grid.Row="0" Background="{DynamicResource SubtleSurfaceBg}"
+                                            BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1" Padding="10,0">
+                                        <TextBlock Text="{DynamicResource LblOldDefinition}" FontSize="11" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource BadgeOldFg}" VerticalAlignment="Center" />
+                                    </Border>
+                                    <avalonEdit:TextEditor x:Name="EditorSelectedOld" Grid.Row="1" IsReadOnly="True"
+                                                           FlowDirection="LeftToRight"
+                                                           Background="{DynamicResource EditorSurfaceBg}"
+                                                           Foreground="{DynamicResource EditorText}"
+                                                           FontFamily="{StaticResource FluentMonoFont}"
+                                                           FontSize="11.5" Padding="6" BorderThickness="0" />
+
+                                    <Border Grid.Row="2" Background="{DynamicResource SubtleSurfaceBg}"
+                                            BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,1,0,1" Padding="10,0">
+                                        <TextBlock Text="{DynamicResource LblNewDefinition}" FontSize="11" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource BadgeNewFg}" VerticalAlignment="Center" />
+                                    </Border>
+                                    <avalonEdit:TextEditor x:Name="EditorSelectedNew" Grid.Row="3" IsReadOnly="True"
+                                                           FlowDirection="LeftToRight"
+                                                           Background="{DynamicResource EditorSurfaceBg}"
+                                                           Foreground="{DynamicResource EditorText}"
+                                                           FontFamily="{StaticResource FluentMonoFont}"
+                                                           FontSize="11.5" Padding="6" BorderThickness="0" />
+                                </Grid>
+                            </Grid>
+                        </Grid>
+
+                        <!-- Output View 3: Warnings & Parse Errors -->
+                        <Grid x:Name="ViewIssues" Grid.Row="1" Visibility="Collapsed">
+                            <DataGrid x:Name="GridWarnings">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn x:Name="ColWarnSeverity" Header="Impact" Binding="{Binding Severity}" Width="110" />
+                                    <DataGridTextColumn x:Name="ColWarnSource" Header="Source / Object" Binding="{Binding ObjectName}" Width="260" />
+                                    <DataGridTextColumn x:Name="ColWarnMessage" Header="Message" Binding="{Binding Message}" Width="*" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Grid>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- Collapsible Fluent Options Drawer -->
+            <Border x:Name="OptionsDrawer" Grid.Column="2" Background="{DynamicResource CardSurfaceBg}"
+                    BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
+                    CornerRadius="8" Visibility="Collapsed">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="16,14">
+                        <TextBlock Text="{DynamicResource OptionsTitle}" FontSize="14" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimary}" Margin="0,0,0,14" />
+
+                        <!-- Group 0: SQL Server Target Version -->
+                        <TextBlock Text="{DynamicResource OptionsGroupCompatibility}" FontSize="11" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,8" />
+
+                        <Border Background="{DynamicResource SubtleSurfaceBg}" BorderBrush="{DynamicResource CardBorderBrush}"
+                                BorderThickness="1" CornerRadius="8" Padding="3" Margin="0,0,0,6">
+                            <UniformGrid Columns="2">
+                                <RadioButton x:Name="RbSql2016" GroupName="TargetSqlVersion" IsChecked="True"
+                                             Content="{DynamicResource TargetSql2016}"
+                                             Style="{StaticResource FluentFilterPill}" Margin="0"
+                                             Checked="TargetSqlVersion_Changed" />
+                                <RadioButton x:Name="RbSql2012" GroupName="TargetSqlVersion"
+                                             Content="{DynamicResource TargetSql2012}"
+                                             Style="{StaticResource FluentFilterPill}" Margin="0"
+                                             Checked="TargetSqlVersion_Changed" />
+                            </UniformGrid>
+                        </Border>
+                        <TextBlock Text="{DynamicResource OptTargetVersionDesc}" FontSize="11" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,14" />
+
+                        <Border Height="1" Background="{DynamicResource DividerBrush}" Margin="0,0,0,14" />
+
+                        <!-- Group 1: Safety & Transactions -->
+                        <TextBlock Text="{DynamicResource OptionsGroupSafety}" FontSize="11" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,10" />
+
+                        <DockPanel Margin="0,0,0,14">
+                            <CheckBox x:Name="ChkSafeMode" DockPanel.Dock="Right" IsChecked="True"
+                                      Style="{StaticResource FluentToggleSwitch}" VerticalAlignment="Top" Margin="10,2,0,0" />
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource OptSafeMode}" FontSize="12.5" FontWeight="Medium"
+                                           Foreground="{DynamicResource TextPrimary}" />
+                                <TextBlock Text="{DynamicResource OptSafeModeDesc}" FontSize="11" TextWrapping="Wrap"
+                                           Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0" />
+                            </StackPanel>
+                        </DockPanel>
+
+                        <DockPanel Margin="0,0,0,16">
+                            <CheckBox x:Name="ChkTransaction" DockPanel.Dock="Right" IsChecked="True"
+                                      Style="{StaticResource FluentToggleSwitch}" VerticalAlignment="Top" Margin="10,2,0,0" />
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource OptTransaction}" FontSize="12.5" FontWeight="Medium"
+                                           Foreground="{DynamicResource TextPrimary}" />
+                                <TextBlock Text="{DynamicResource OptTransactionDesc}" FontSize="11" TextWrapping="Wrap"
+                                           Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0" />
+                            </StackPanel>
+                        </DockPanel>
+
+                        <Border Height="1" Background="{DynamicResource DividerBrush}" Margin="0,0,0,14" />
+
+                        <!-- Group 2: Comparison & Output -->
+                        <TextBlock Text="{DynamicResource OptionsGroupComparison}" FontSize="11" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,10" />
+
+                        <DockPanel Margin="0,0,0,14">
+                            <CheckBox x:Name="ChkIncludeData" DockPanel.Dock="Right" IsChecked="True"
+                                      Style="{StaticResource FluentToggleSwitch}" VerticalAlignment="Top" Margin="10,2,0,0" />
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource OptIncludeData}" FontSize="12.5" FontWeight="Medium"
+                                           Foreground="{DynamicResource TextPrimary}" />
+                                <TextBlock Text="{DynamicResource OptIncludeDataDesc}" FontSize="11" TextWrapping="Wrap"
+                                           Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0" />
+                            </StackPanel>
+                        </DockPanel>
+
+                        <DockPanel Margin="0,0,0,14">
+                            <CheckBox x:Name="ChkIdempotentInserts" DockPanel.Dock="Right" IsChecked="False"
+                                      Style="{StaticResource FluentToggleSwitch}" VerticalAlignment="Top" Margin="10,2,0,0" />
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource OptIdempotentInserts}" FontSize="12.5" FontWeight="Medium"
+                                           Foreground="{DynamicResource TextPrimary}" />
+                                <TextBlock Text="{DynamicResource OptIdempotentInsertsDesc}" FontSize="11" TextWrapping="Wrap"
+                                           Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0" />
+                            </StackPanel>
+                        </DockPanel>
+
+                        <DockPanel x:Name="PanelCreateOrAlter" Margin="0,0,0,14">
+                            <CheckBox x:Name="ChkCreateOrAlter" DockPanel.Dock="Right" IsChecked="True"
+                                      Style="{StaticResource FluentToggleSwitch}" VerticalAlignment="Top" Margin="10,2,0,0" />
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource OptCreateOrAlter}" FontSize="12.5" FontWeight="Medium"
+                                           Foreground="{DynamicResource TextPrimary}" />
+                                <TextBlock Text="{DynamicResource OptCreateOrAlterDesc}" FontSize="11" TextWrapping="Wrap"
+                                           Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0" />
+                            </StackPanel>
+                        </DockPanel>
+
+                        <DockPanel Margin="0,0,0,6">
+                            <CheckBox x:Name="ChkIgnoreWhitespace" DockPanel.Dock="Right" IsChecked="True"
+                                      Style="{StaticResource FluentToggleSwitch}" VerticalAlignment="Top" Margin="10,2,0,0" />
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource OptIgnoreWhitespace}" FontSize="12.5" FontWeight="Medium"
+                                           Foreground="{DynamicResource TextPrimary}" />
+                                <TextBlock Text="{DynamicResource OptIgnoreWhitespaceDesc}" FontSize="11" TextWrapping="Wrap"
+                                           Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0" />
+                            </StackPanel>
+                        </DockPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <!-- 4. Calm Fluent Status Bar -->
+        <Border Grid.Row="3" Background="{DynamicResource AppCanvasBg}"
+                BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,1,0,0"
+                Padding="14,0">
+            <DockPanel VerticalAlignment="Center">
+                <TextBlock x:Name="LblElapsed" DockPanel.Dock="Right" Text="" FontSize="11.5"
+                           Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" />
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Ellipse x:Name="StatusDot" Width="7" Height="7" Fill="{DynamicResource StatusDotReady}"
+                             Margin="0,1,8,0" VerticalAlignment="Center" />
+                    <TextBlock x:Name="LblStatus" Text="{DynamicResource StatusReady}"
+                               FontSize="11.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>

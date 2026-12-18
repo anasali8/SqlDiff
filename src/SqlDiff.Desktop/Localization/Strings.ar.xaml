@@ -1,0 +1,118 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <!-- Window & TitleBar -->
+    <sys:String x:Key="AppWindowTitle">SqlDiff — أداة مقارنة وتحديث قواعد بيانات SQL Server</sys:String>
+    <sys:String x:Key="AppBrandName">FlexMax-SqlDiff</sys:String>
+    <sys:String x:Key="AppEditionTag">SQL Server</sys:String>
+
+    <!-- Command Bar -->
+    <sys:String x:Key="BtnCompare">مقارنة</sys:String>
+    <sys:String x:Key="BtnCompareTooltip">مقارنة السكربت القديم بالجديد وتوليد سكربت التحديث</sys:String>
+    <sys:String x:Key="BtnLoadSample">تحميل مثال تجريبي</sys:String>
+    <sys:String x:Key="BtnMoreTooltip">المزيد والمساعدة</sys:String>
+    <sys:String x:Key="MenuShortcutCompare">مقارنة السكربتات — &#x200E;F5&#x200E;</sys:String>
+    <sys:String x:Key="MenuShortcutFind">بحث داخل المحرر — &#x200E;Ctrl+F&#x200E;</sys:String>
+    <sys:String x:Key="BtnSwap">تبديل</sys:String>
+    <sys:String x:Key="BtnSwapTooltip">تبديل السكربت القديم مع الجديد</sys:String>
+    <sys:String x:Key="BtnClear">مسح</sys:String>
+    <sys:String x:Key="BtnClearTooltip">مسح المحررات والنتائج</sys:String>
+    <sys:String x:Key="BtnOptions">الإعدادات</sys:String>
+    <sys:String x:Key="BtnOptionsTooltip">إظهار أو إخفاء إعدادات التوليد</sys:String>
+    <sys:String x:Key="BtnSwitchLanguage">EN</sys:String>
+    <sys:String x:Key="BtnSwitchLanguageTooltip">التبديل إلى الإنجليزية</sys:String>
+    <sys:String x:Key="BtnThemeLightLabel">فاتح</sys:String>
+    <sys:String x:Key="BtnThemeDarkLabel">داكن</sys:String>
+    <sys:String x:Key="BtnThemeTooltip">التبديل بين الوضع الداكن والفاتح</sys:String>
+
+    <!-- Options Side Panel -->
+    <sys:String x:Key="OptionsTitle">إعدادات التوليد</sys:String>
+    <sys:String x:Key="OptionsGroupCompatibility">توافق إصدار SQL Server</sys:String>
+    <sys:String x:Key="OptTargetVersionDesc">اختر الإصدار القديم لتوليد أوامر متوافقة مع 2012 و 2014</sys:String>
+    <sys:String x:Key="TargetSql2016">&#x200E;2016+&#x200E;</sys:String>
+    <sys:String x:Key="TargetSql2012">2012 و 2014</sys:String>
+    <sys:String x:Key="OptionsGroupSafety">الأمان والمعاملات</sys:String>
+    <sys:String x:Key="OptionsGroupComparison">المقارنة والمخرجات</sys:String>
+
+    <sys:String x:Key="OptSafeMode">الوضع الآمن</sys:String>
+    <sys:String x:Key="OptSafeModeDesc">تحويل أوامر الحذف إلى تعليقات لمنع فقدان البيانات</sys:String>
+    <sys:String x:Key="OptTransaction">التنفيذ داخل معاملة آمنة</sys:String>
+    <sys:String x:Key="OptTransactionDesc">تنفيذ السكربت كوحدة واحدة والتراجع التلقائي عند أي خطأ</sys:String>
+    <sys:String x:Key="OptIncludeData">مقارنة البيانات</sys:String>
+    <sys:String x:Key="OptIncludeDataDesc">رصد فروقات البيانات وتوليد أوامر الإضافة والتعديل والحذف</sys:String>
+    <sys:String x:Key="OptIdempotentInserts">إدخال بدون تكرار</sys:String>
+    <sys:String x:Key="OptIdempotentInsertsDesc">التحقق من وجود السجل قبل الإدخال لتجنب التكرار</sys:String>
+    <sys:String x:Key="OptCreateOrAlter">تحديث الكائنات بأمر واحد</sys:String>
+    <sys:String x:Key="OptCreateOrAlterDesc">استخدام &#x200E;CREATE OR ALTER&#x200E; لإصدارات &#x200E;SQL Server 2016&#x200E; فما أحدث</sys:String>
+    <sys:String x:Key="OptIgnoreWhitespace">تجاهل التنسيق</sys:String>
+    <sys:String x:Key="OptIgnoreWhitespaceDesc">تجاهل المسافات والتعليقات والفواصل المنقوطة الاختيارية</sys:String>
+
+    <!-- Editors & Empty States -->
+    <sys:String x:Key="TagOld">القديم</sys:String>
+    <sys:String x:Key="TagNew">الجديد</sys:String>
+    <sys:String x:Key="OldDefaultTitle">السكربت القديم</sys:String>
+    <sys:String x:Key="NewDefaultTitle">السكربت الجديد</sys:String>
+    <sys:String x:Key="OldSampleTitle">Sample_v1.sql</sys:String>
+    <sys:String x:Key="NewSampleTitle">Sample_v2.sql</sys:String>
+    <sys:String x:Key="BtnBrowseFile">فتح</sys:String>
+    <sys:String x:Key="EmptyOldTitle">سكربت SQL القديم</sys:String>
+    <sys:String x:Key="EmptyNewTitle">سكربت SQL الجديد</sys:String>
+    <sys:String x:Key="EmptyDropHint">اسحب ملف SQL هنا، أو الصق الكود، أو اختر ملفاً</sys:String>
+    <sys:String x:Key="EmptyBrowseBtn">اختيار ملف</sys:String>
+    <sys:String x:Key="LinesCountFmt">{0} سطر</sys:String>
+
+    <!-- Output Area & Filter Pills -->
+    <sys:String x:Key="BtnCopySql">نسخ</sys:String>
+    <sys:String x:Key="BtnSaveSql">حفظ SQL</sys:String>
+    <sys:String x:Key="TabMigrationSql">سكربت التحديث</sys:String>
+    <sys:String x:Key="TabChangesFmt">التغييرات ({0})</sys:String>
+    <sys:String x:Key="TabWarningsFmt">التنبيهات ({0})</sys:String>
+    <sys:String x:Key="EmptyOutputTitle">سيظهر سكربت التحديث هنا</sys:String>
+    <sys:String x:Key="EmptyOutputHint">اضغط «مقارنة» أو &#x200E;F5&#x200E; بعد إدخال السكربت القديم والجديد</sys:String>
+
+    <sys:String x:Key="FilterAll">الكل</sys:String>
+    <sys:String x:Key="FilterSchema">السكيما</sys:String>
+    <sys:String x:Key="FilterProgrammable">البرمجيات</sys:String>
+    <sys:String x:Key="FilterData">البيانات</sys:String>
+    <sys:String x:Key="FilterDestructive">حذف</sys:String>
+
+    <!-- Badges -->
+    <sys:String x:Key="BadgeAddedFmt">+{0} إضافة</sys:String>
+    <sys:String x:Key="BadgeModifiedFmt">~{0} تعديل</sys:String>
+    <sys:String x:Key="BadgeRemovedFmt">-{0} حذف</sys:String>
+    <sys:String x:Key="BadgeWarningsFmt">{0} تحذير</sys:String>
+    <sys:String x:Key="BadgeErrorsFmt">{0} خطأ</sys:String>
+
+    <!-- DataGrid Columns & Inspector -->
+    <sys:String x:Key="ColType">الإجراء</sys:String>
+    <sys:String x:Key="ColCategory">الفئة</sys:String>
+    <sys:String x:Key="ColSeverity">التأثير</sys:String>
+    <sys:String x:Key="ColObject">العنصر</sys:String>
+    <sys:String x:Key="ColDescription">التفاصيل</sys:String>
+    <sys:String x:Key="ColSourceObject">المصدر / العنصر</sys:String>
+    <sys:String x:Key="ColMessage">الرسالة</sys:String>
+    <sys:String x:Key="LblOldDefinition">التعريف القديم</sys:String>
+    <sys:String x:Key="LblNewDefinition">التعريف الجديد</sys:String>
+    <sys:String x:Key="LblNone">(لا يوجد)</sys:String>
+
+    <!-- Status & Dialog Messages -->
+    <sys:String x:Key="StatusReady">جاهز</sys:String>
+    <sys:String x:Key="StatusEmptyScripts">يرجى فتح أو لصق السكربت القديم والجديد أولاً.</sys:String>
+    <sys:String x:Key="StatusComparing">جاري تحليل السكربتات...</sys:String>
+    <sys:String x:Key="StatusFailedFmt">خطأ: {0}</sys:String>
+    <sys:String x:Key="StatusCompletedErrorsFmt">اكتمل التحليل مع {0} خطأ في صياغة T-SQL.</sys:String>
+    <sys:String x:Key="StatusCompletedChangesFmt">تم رصد {0} تغيير ({1} للبيانات).</sys:String>
+    <sys:String x:Key="StatusNoChanges">السكربتان متطابقان — لا توجد فروقات.</sys:String>
+    <sys:String x:Key="StatusElapsedFmt">{0} مللي ثانية</sys:String>
+    <sys:String x:Key="StatusSwapped">تم تبديل السكربت القديم بالجديد.</sys:String>
+    <sys:String x:Key="StatusCleared">تم المسح.</sys:String>
+    <sys:String x:Key="StatusLoadedFmt">تم فتح {0}</sys:String>
+    <sys:String x:Key="StatusCopied">تم النسخ إلى الحافظة.</sys:String>
+    <sys:String x:Key="StatusSavedFmt">تم الحفظ في {0}</sys:String>
+    <sys:String x:Key="DialogSelectOldTitle">فتح سكربت SQL القديم</sys:String>
+    <sys:String x:Key="DialogSelectNewTitle">فتح سكربت SQL الجديد</sys:String>
+    <sys:String x:Key="DialogSaveTitle">حفظ سكربت التحديث</sys:String>
+    <sys:String x:Key="DialogErrorTitle">خطأ في المقارنة</sys:String>
+    <sys:String x:Key="DialogFileErrorTitle">خطأ في الملف</sys:String>
+    <sys:String x:Key="DialogFileReadErrorFmt">تعذّرت قراءة الملف:&#x0a;{0}</sys:String>
+</ResourceDictionary>
